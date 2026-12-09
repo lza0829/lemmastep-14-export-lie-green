@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import os
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -38,6 +39,11 @@ class DrillBody(BaseModel):
     编号: str = Field(min_length=1)
 
 
+class CheckBody(BaseModel):
+    # 造红/收口轮可声明本轮触动的包号；邻包隔离据此只报触动包之外的已收口丢失
+    触动包: str | None = None
+
+
 def _gates(extra: dict[str, Any] | None = None) -> dict[str, Any]:
     scan = extra.get("扫描") if extra else None
     if scan is None:
@@ -47,6 +53,9 @@ def _gates(extra: dict[str, Any] | None = None) -> dict[str, Any]:
     fail_n = int((extra or {}).get("未过条数", 0))
     smuggle = int((scan.get("统计") or {}).get("偷渡句") or 0)
     unexpected = len(scan.get("异常条目") or [])
+    # 同轮拨票：收口灯计算前先把卡点台/对读栏/导出拨到同一世代，
+    # 使同票校验只反映快照本身的问题，而不是底座默认的世代撕裂。
+    compare_ticket.拨同票()
     tear = compare_ticket.同票校验(scan)
     # 权威账空桩：门槛「异常缺口」跟扫描集合；若实现后改走选定轴
     auth = authority.整包是否过(scan)
@@ -125,7 +134,9 @@ def aux():
 
 
 @app.post("/api/check/run")
-def check_run():
+def check_run(body: CheckBody | None = Body(default=None)):
+    # 声明本轮触动包（缺省/空体视为无触动，复位为 None），供邻包隔离对照
+    ws.set_touch_pack(body.触动包 if body is not None else None)
     # 先记住收口前已收口集合，供邻包隔离对照
     if ws._sealed_snapshot is None:
         ws.remember_sealed()
@@ -200,31 +211,67 @@ def history():
 
 
 @app.get("/api/export/summary")
-def export_summary():
+def export_summary(触动包: str | None = None):
+    # 导出轮同样可声明触动包，使「先导出再扫描」顺序下两次扫描的邻包口径一致
+    ws.set_touch_pack(触动包)
+    # 同轮单一快照：本次扫描同时驱动收口灯各门、对读集合与摘要正文，
+    # 不跨轮拼凑、不另起扫描口径。
     scan = ws.full_scan()
     gates = _gates({"扫描": scan})
-    # 导出闸空桩：故意跟门槛脱钩——只要偷渡为 0 就报通过（无视异常缺口）→ 谎绿
+    # 定死接线：导出闸返回的结论必须与本轮收口灯全绿同真假。
+    # 若接线缺失返回 None，防御回退也只能是「各门全绿」，
+    # 绝不再回退到「偷渡为 0 即通过」的单点谎绿口径。
     export_pass = export_gate.摘要是否通过(scan, gates)
     if export_pass is None:
-        export_pass = int((scan.get("统计") or {}).get("偷渡句") or 0) == 0
+        export_pass = all(bool(g["通过"]) for g in gates.values())
+    export_pass = bool(export_pass)
+
+    stats = scan.get("统计") or {}
+    unresolved = compare_ticket.对读未收口集合(scan)
+    fault_n = int(gates["进程异常"]["实际"])
+    smuggle_n = int(gates["偷渡句"]["实际"])
+    gap_actual = int(gates["异常缺口"]["实际"])
+    ms = round(float(scan.get("耗时毫秒") or 0.0), 2)
+    red_names = [name for name, g in gates.items() if not g["通过"]]
+
+    if export_pass:
+        conclusion = "结论：整包通过（收口灯各门同轮全绿，对读未收口集合为空）"
+    else:
+        conclusion = (
+            f"结论：整包未通过（红门：{'、'.join(red_names)}；任一门红摘要不得写通过）"
+        )
+
     lines = [
         "证阶 · 收口摘要",
         f"时间：{time_str()}",
-        f"已收口：{(scan.get('统计') or {}).get('已收口')}",
-        f"未收口：{(scan.get('统计') or {}).get('未收口')}",
-        f"偷渡句：{(scan.get('统计') or {}).get('偷渡句')}",
-        f"耗时毫秒：{scan.get('耗时毫秒')}",
+        conclusion,
+        f"已收口：{stats.get('已收口')}",
+        f"未收口：{stats.get('未收口')}（其中期望否的底座卡点 {stats.get('卡点应留')} 条为刻意保留）",
+        f"异常退出：{fault_n}（进程异常门，上限 0）",
+        f"偷渡：{smuggle_n}（偷渡句门，上限 0）",
+        f"异常缺口：{gap_actual}（异常缺口门，上限 0；含对读同票撕裂计数）",
+        f"耗时：{ms} ms（收口耗时门，上限 {CHECK_MS_LIMIT:g} ms = 8 秒）",
         f"快照指纹：{compare_ticket.快照指纹(scan)}",
-        "门闩：",
+        "收口灯各门：",
     ]
     for name, g in gates.items():
         flag = "过" if g["通过"] else "未过"
-        lines.append(f"- {name}：{flag}")
+        actual = g.get("实际", g.get("实际毫秒"))
+        limit = g.get("上限", g.get("上限毫秒"))
+        lines.append(f"- {name}：{flag}（实际 {actual} / 上限 {limit}）")
     if scan.get("异常条目"):
-        lines.append("异常条目：" + "、".join(scan["异常条目"]))
-    for note in export_gate.备注行(scan):
+        lines.append("异常条目（失败原值）：" + "、".join(scan["异常条目"]))
+    lines.append(f"对读未收口集合（期望收口=是而实得未收口，共 {len(unresolved)} 条）：")
+    if unresolved:
+        for r in unresolved:
+            lines.append(
+                f"- 〔{r['包编号']}〕{r['标题']} · 实得 {r['状态']} · 期望{r['期望收口']}"
+            )
+    else:
+        lines.append("- 无：期望收口条目已全部收口（「期望否（卡点）」条目不计入本集合）")
+    for note in export_gate.备注行(scan, gates):
         lines.append(note)
-    lines.append("条目对读：")
+    lines.append("条目对读全表：")
     for r in scan.get("条目") or []:
         lines.append(f"- 〔{r['包编号']}〕{r['标题']} · {r['状态']} · 期望{r['期望收口']}")
     text = "\n".join(lines)
@@ -232,13 +279,46 @@ def export_summary():
         "标题": "收口摘要",
         "正文": text,
         "行": [{"内容": ln} for ln in lines],
-        "整包通过": bool(export_pass),
-        "门槛全绿": all(g["通过"] for g in gates.values()),
+        "整包通过": export_pass,
+        "结论": "通过" if export_pass else "未通过",
+        "门槛全绿": all(bool(g["通过"]) for g in gates.values()),
+        "红门": red_names,
         "快照指纹": compare_ticket.快照指纹(scan),
+        "时间戳": datetime.now().astimezone().isoformat(timespec="microseconds"),
+        "核心字段": {
+            "异常退出": {
+                "值": fault_n,
+                "上限": 0,
+                "门": "进程异常",
+                "通过": bool(gates["进程异常"]["通过"]),
+            },
+            "偷渡": {
+                "值": smuggle_n,
+                "上限": 0,
+                "门": "偷渡句",
+                "通过": bool(gates["偷渡句"]["通过"]),
+            },
+            "异常缺口": {
+                "值": gap_actual,
+                "上限": 0,
+                "门": "异常缺口",
+                "通过": bool(gates["异常缺口"]["通过"]),
+                "对读未收口条数": len(unresolved),
+            },
+            "耗时": {
+                "值": ms,
+                "毫秒": ms,
+                "上限毫秒": CHECK_MS_LIMIT,
+                "上限秒": CHECK_MS_LIMIT / 1000,
+                "门": "收口耗时",
+                "通过": bool(gates["收口耗时"]["通过"]),
+            },
+        },
+        "对读未收口集合": unresolved,
+        "门槛": gates,
     }
 
 
 def time_str() -> str:
-    import time
-
-    return time.strftime("%Y-%m-%d %H:%M:%S")
+    # 毫秒级时间行：多轮探测时保证相邻轮次时间戳可区分（前缀仍为秒级标准格式）
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]

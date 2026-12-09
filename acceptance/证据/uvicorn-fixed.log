@@ -1,0 +1,91 @@
+INFO:     Started server process [576]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:13010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:35602 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55760 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55776 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40946 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40950 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40956 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40972 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40978 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40986 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40992 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40994 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40998 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41012 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41014 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41018 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41032 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41040 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41054 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41060 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41064 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41080 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41094 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41102 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41112 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41120 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41124 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41132 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41140 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41152 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41164 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41168 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41170 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41178 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41182 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41186 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41200 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41202 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41206 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41208 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41210 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41214 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41220 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41226 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41234 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41236 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41246 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41248 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42706 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42708 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42712 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42726 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42738 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42750 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34932 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34936 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34942 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34946 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34922 - "POST /api/drill/run-all HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34962 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34278 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34286 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34288 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34300 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34316 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34322 - "GET /api/export/summary?%E8%A7%A6%E5%8A%A8%E5%8C%85=P03 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34332 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34344 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34356 - "GET /api/export/summary?%E8%A7%A6%E5%8A%A8%E5%8C%85=P04 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34368 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34374 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34378 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34384 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34396 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34412 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34422 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34428 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34430 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34440 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34452 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34464 - "POST /api/check/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34466 - "GET /api/export/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34474 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34482 - "GET /api/status HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [576]

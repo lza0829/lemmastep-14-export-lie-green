@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace
+plugins: anyio-4.16.0
+collecting ... collected 9 items
+
+tests/test_red_consistency.py::test_eight_second_cap_remains_8000ms PASSED [ 11%]
+tests/test_red_consistency.py::test_raising_duration_limit_cannot_rescue_red PASSED [ 22%]
+tests/test_red_consistency.py::test_red_gap_unresolved_set_matches_narrative PASSED [ 33%]
+tests/test_red_consistency.py::test_canonical_workspace_is_all_green_after_gap_closed PASSED [ 44%]
+tests/test_red_consistency.py::test_channels_unified_after_gate_computation PASSED [ 55%]
+tests/test_surface_forced.py::test_authority_unset PASSED                [ 66%]
+tests/test_surface_forced.py::test_export_wired PASSED                   [ 77%]
+tests/test_surface_forced.py::test_compare_channels_unified PASSED       [ 88%]
+tests/test_surface_forced.py::test_concurrent_bypass PASSED              [100%]
+
+============================== 9 passed in 2.70s ===============================
